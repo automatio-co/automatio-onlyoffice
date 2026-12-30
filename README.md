@@ -6,7 +6,7 @@ A panel in ONLYOFFICE documents, spreadsheets and presentations. Ask an AI agent
 
 ## Install
 
-Needs ONLYOFFICE 8.0 or newer and an account at [automatio.ai](https://automatio.ai).
+Needs ONLYOFFICE 8.2 or newer and an account at [automatio.ai](https://automatio.ai).
 
 * **On a server:** copy the folder `automatio` to `/var/www/onlyoffice/documentserver/sdkjs-plugins/`.
 * **Desktop:** put the content of the folder `automatio` in a zip file, name it `automatio.plugin`, and add it in **Plugins > Plugin Manager > Install plugin manually**.
