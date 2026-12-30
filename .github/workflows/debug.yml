@@ -1,0 +1,46 @@
+name: debug
+on:
+  push:
+    branches: [debug]
+jobs:
+  plugin:
+    name: Types, Markdown and the ONLYOFFICE validator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - name: ONLYOFFICE validator
+        run: |
+          curl -sSfo /tmp/validate-plugin.mjs https://raw.githubusercontent.com/ONLYOFFICE/onlyoffice.github.io/master/.agents/skills/doceditor-plugins/scripts/validate-plugin.mjs
+          node /tmp/validate-plugin.mjs automatio | tee /tmp/found
+          ! grep -E "^(error|marketplace)" /tmp/found
+  editors:
+    name: In the real editors
+    strategy:
+      fail-fast: false
+      matrix: { docs: ["8.2", "10.0"], plugin: [new, old] }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - if: matrix.plugin == 'old'
+        run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- automatio
+      - name: Start ONLYOFFICE Docs with the plugin
+        run: |
+          docker run -d --name docs -p 80:80 -e EXAMPLE_ENABLED=true -e JWT_ENABLED=false -e ALLOW_PRIVATE_IP_ADDRESS=true -e ALLOW_META_IP_ADDRESS=true \
+            -v "$PWD/automatio:/var/www/onlyoffice/documentserver/sdkjs-plugins/automatio:ro" onlyoffice/documentserver:${{ matrix.docs }}
+          for i in $(seq 90); do
+            docker logs docs 2>&1 | grep -q 'AllFonts.js, please wait...Done' && curl -sf http://localhost/healthcheck && break
+            sleep 3
+          done
+          sleep 15
+      - run: node tests/editors.mjs http://localhost || echo "exit $?"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: "pictures-${{ matrix.docs }}-${{ matrix.plugin }}", path: out }

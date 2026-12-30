@@ -3,7 +3,7 @@
 	"offered": "Automatio",
 	"guid": "asc.{5843664D-D735-4D31-B1FE-CF0025B3DF72}",
 	"version": "1.0.0",
-	"minVersion": "8.0.0",
+	"minVersion": "8.2.0",
 	"variations": [
 		{
 			"description": "Ask an AI agent, search the web or read a page, and put the result in your document.",

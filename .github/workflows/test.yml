@@ -22,6 +22,9 @@ jobs:
           ! grep -E "^(error|marketplace)" /tmp/found
   editors:
     name: In the real editors
+    strategy:
+      fail-fast: false
+      matrix: { docs: ["8.2", "10.0"] }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -31,7 +34,7 @@ jobs:
       - name: Start ONLYOFFICE Docs with the plugin
         run: |
           docker run -d --name docs -p 80:80 -e EXAMPLE_ENABLED=true -e JWT_ENABLED=false -e ALLOW_PRIVATE_IP_ADDRESS=true -e ALLOW_META_IP_ADDRESS=true \
-            -v "$PWD/automatio:/var/www/onlyoffice/documentserver/sdkjs-plugins/automatio:ro" onlyoffice/documentserver:10.0
+            -v "$PWD/automatio:/var/www/onlyoffice/documentserver/sdkjs-plugins/automatio:ro" onlyoffice/documentserver:${{ matrix.docs }}
           for i in $(seq 90); do
             docker logs docs 2>&1 | grep -q 'AllFonts.js, please wait...Done' && curl -sf http://localhost/healthcheck && break
             sleep 3
@@ -40,4 +43,4 @@ jobs:
       - run: node tests/editors.mjs http://localhost
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: pictures, path: out }
+        with: { name: "pictures-${{ matrix.docs }}", path: out }

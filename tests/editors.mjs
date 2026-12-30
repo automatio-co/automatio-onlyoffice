@@ -90,6 +90,12 @@ for (const ext of ["docx", "xlsx", "pptx"]) {
 	await panel.locator("#work-page").waitFor();
 	assert.equal(await panel.locator("#selection-row").isVisible(), false, "no selection yet");
 
+	// A document whose text style has another font than the default of the file
+	if (ext === "docx") await panel.evaluate(() => new Promise((resolve) => window.Asc.plugin.callCommand(function () {
+		var style = Api.GetDocument().GetStyle("Normal").GetTextPr();
+		style.SetFontFamily("Times New Roman");
+		style.SetFontSize(28);
+	}, false, true, resolve)));
 	await panel.locator("#text").fill("Compare two note apps");
 	await panel.locator("#text").press("Enter");
 	await panel.getByText("You can go on writing").waitFor();
@@ -129,14 +135,23 @@ for (const ext of ["docx", "xlsx", "pptx"]) {
 		await panel.locator("#result h2").waitFor({ timeout: 30_000 });
 		const goal = calls.filter((call) => call.path === "/agent").at(-1).body.goal;
 		assert.ok(goal.startsWith("Shorten this\n\nThe text selected in the document:") && goal.includes("Alpha"), goal);
+
+		await page.mouse.click(760, 400);
+		await page.waitForTimeout(1000);
+		await panel.locator("#text").fill("Without it");
+		await panel.locator("#run").click();
+		await until("the question", async () => calls.filter((call) => call.path === "/agent").at(-1).body.goal.startsWith("Without it"));
+		assert.equal(calls.filter((call) => call.path === "/agent").at(-1).body.goal, "Without it", "a cleared selection is not sent");
+		assert.equal(await panel.locator("#selection-row").isVisible(), false);
 	}
 	if (ext === "docx") {
 		const fonts = await panel.evaluate(() => new Promise((resolve) => window.Asc.plugin.callCommand(function () {
 			var file = Api.GetDocument();
-			return [file.GetDefaultTextPr().GetFontFamily(), file.GetElement(1).GetText(), file.GetElement(1).GetElement(0).GetTextPr().GetFontFamily()];
+			var text = file.GetElement(1).GetElement(0).GetTextPr();
+			return [file.GetElement(1).GetText(), text.GetFontFamily(), text.GetFontSize()];
 		}, false, false, resolve)));
 		console.log("fonts:", JSON.stringify(fonts));
-		assert.equal(fonts[2] ?? fonts[0], fonts[0], "the insert has the font of the document");
+		assert.deepEqual(fonts.slice(1), ["Times New Roman", 28], "the insert has the font of the paragraph style");
 	}
 	console.log(ext, "ok");
 	await page.close();

@@ -86,6 +86,17 @@
 		el("selection-row").title = text.slice(0, 500);
 	}
 
+	/** Reads the selection again: the editor does not tell the plugin when a selection is cleared */
+	function selectionNow() {
+		return new Promise(function (/** @type {(value?: any) => void} */ done) {
+			window.Asc.plugin.executeMethod("GetSelectedText", [], function (/** @type {any} */ text) {
+				selected = typeof text === "string" ? text : "";
+				showSelection();
+				done();
+			});
+		});
+	}
+
 	/** @param {string} next */
 	function showKind(next) {
 		kind = next;
@@ -185,11 +196,14 @@
 				if (mine === turn) showResult(window.markdownToNodes(answer.data.content));
 			});
 		}
-		if (selected.trim() && el("with-selection").checked) text += "\n\nThe text selected in the document:\n\n" + selected;
 		busy("Starting");
-		return call("POST", "/agent", { goal: text, idempotencyKey: "onlyoffice-" + Date.now() + "-" + Math.random().toString(36).slice(2) }).then(function (answer) {
-			save(TASK, answer.jobId);
-			if (mine === turn) return follow(answer.jobId, mine);
+		return selectionNow().then(function () {
+			if (mine !== turn) return;
+			if (selected.trim() && el("with-selection").checked) text += "\n\nThe text selected in the document:\n\n" + selected;
+			return call("POST", "/agent", { goal: text, idempotencyKey: "onlyoffice-" + Date.now() + "-" + Math.random().toString(36).slice(2) }).then(function (answer) {
+				save(TASK, answer.jobId);
+				if (mine === turn) return follow(answer.jobId, mine);
+			});
 		});
 	}
 
@@ -223,8 +237,8 @@
 					return { name: font.GetName(), size: font.GetSize() };
 				}
 				var file = Api.GetDocument();
-				var run = file.GetCurrentRun();
-				var here = run && run.GetTextPr();
+				var range = file.GetRangeBySelect();
+				var here = range && range.GetTextPr();
 				var usual = file.GetDefaultTextPr();
 				return {
 					name: (here && here.GetFontFamily()) || usual.GetFontFamily(),
