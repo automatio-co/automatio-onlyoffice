@@ -64,7 +64,10 @@ async function work(ext, theme) {
 	if (theme) await page.addInitScript((id) => localStorage.setItem("ui-theme-id", id), theme);
 	page.on("pageerror", (error) => console.log("page error:", error.message));
 	await page.goto(`${SERVER}/example/editor?fileExt=${ext}`);
-	const editor = await until("the editor", async () => page.frames().find((frame) => frame.url().includes("/web-apps/")), 120);
+	const editor = await until("the editor", async () => page.frames().find((frame) => frame.url().includes("/web-apps/")), 120).catch(async (error) => {
+		await page.screenshot({ path: `${OUT}${ext}-0-failed.png` });
+		throw error;
+	});
 	await editor.locator("#loading-mask, .loadmask").first().waitFor({ state: "hidden", timeout: 120_000 }).catch(() => {});
 	await page.waitForTimeout(4000);
 	await page.screenshot({ path: `${OUT}${ext}-1-start.png` });

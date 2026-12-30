@@ -22,7 +22,7 @@ jobs:
     name: In the real editors
     strategy:
       fail-fast: false
-      matrix: { docs: ["8.2", "10.0"], plugin: [new, old] }
+      matrix: { docs: ["8.2"], plugin: [new, old] }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -39,6 +39,9 @@ jobs:
             docker logs docs 2>&1 | grep -q 'AllFonts.js, please wait...Done' && curl -sf http://localhost/healthcheck && break
             sleep 3
           done
+          docker exec docs supervisorctl start ds:example || true
+          docker exec docs supervisorctl status || true
+          curl -sIL http://localhost/example/ | grep -a HTTP || true
           sleep 15
       - run: node tests/editors.mjs http://localhost || echo "exit $?"
       - uses: actions/upload-artifact@v6
