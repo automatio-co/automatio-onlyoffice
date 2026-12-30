@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Automatio</title>
+	<script type="text/javascript" src="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.js"></script>
+	<script type="text/javascript" src="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins-ui.js"></script>
+	<link rel="stylesheet" href="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.css">
+	<link rel="stylesheet" href="styles.css">
+	<script type="text/javascript" src="scripts/markdown.js"></script>
+	<script type="text/javascript" src="scripts/automatio.js"></script>
+</head>
+<body>
+	<form id="key-page" hidden>
+		<label for="key" class="header">Your Automatio API key</label>
+		<input id="key" class="form-control" type="text" autocomplete="off" spellcheck="false">
+		<p>Make one at <a href="https://automatio.ai/integrations?tab=api-keys" target="_blank" rel="noopener">automatio.ai/integrations</a>. Automatio is a paid service. A new account has free credits and needs no card.</p>
+		<p>The key is saved in this browser. What you type here goes to automatio.ai, and nothing else does.</p>
+		<div class="row">
+			<button type="submit" class="btn-text-default submit primary">Save key</button>
+			<button type="button" id="key-back" class="btn-text-default">Back</button>
+		</div>
+		<p id="key-problem" class="problem" role="alert"></p>
+	</form>
+
+	<main id="work-page" hidden>
+		<div id="kinds" class="row" role="radiogroup" aria-label="What to do">
+			<label><input type="radio" name="kind" value="ask" checked> Ask</label>
+			<label><input type="radio" name="kind" value="search"> Search</label>
+			<label><input type="radio" name="kind" value="read"> Read page</label>
+		</div>
+		<label for="text" id="text-label" class="header"></label>
+		<textarea id="text" class="form-control" rows="4"></textarea>
+		<label id="selection-row" class="check"><input type="checkbox" id="with-selection" class="form-control"> <span id="selection"></span></label>
+		<div class="row">
+			<button type="button" id="run" class="btn-text-default submit primary"></button>
+			<button type="button" id="stop" class="btn-text-default" hidden>Stop waiting</button>
+			<button type="button" id="change-key" class="link">API key</button>
+		</div>
+		<p id="state" role="status"></p>
+		<p id="problem" class="problem" role="alert"></p>
+		<section id="result-page" hidden>
+			<div class="row">
+				<button type="button" id="insert" class="btn-text-default">Insert into document</button>
+			</div>
+			<div id="result"></div>
+		</section>
+	</main>
+</body>
+</html>

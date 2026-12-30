@@ -1,0 +1,25 @@
+{
+  "question": "When do I plant tomatoes, garlic and tulips in a garden in Central Europe? A short table with the crop, the months and one tip each.",
+  "answer": "| Crop | When to plant | Tip |\n|---|---|---|\n| **Tomatoes** | Sow indoors late Mar–Apr; transplant outside mid-to-late May (after the Ice Saints, ~15 May) | Plant seedlings deep — the buried stem sprouts extra roots |\n| **Garlic** | Oct–Nov, before the ground freezes (overwinters) | Set cloves pointy-end up, 5–8 cm deep, in a sunny spot |\n| **Tulips** | Late Sep–Nov, once soil cools (below ~9 °C) | Plant 2–3× bulb height deep in well-drained soil to prevent rot |\n\nQuick logic: garlic and tulips need winter cold to root and bloom properly, so they go in in autumn; tomatoes are frost-tender, so they start under cover and only go outside once late frosts are past.",
+  "query": "planting calendar for vegetables",
+  "pages": [
+    {
+      "title": "2026 Planting Calendar by ZIP Code | Almanac.com",
+      "url": "https://www.almanac.com/gardening/planting-calendar",
+      "description": "Find the best time to plant vegetables—right where you live. Enter your ZIP code to see your planting dates based on your local frost dates.",
+      "content": ""
+    },
+    {
+      "title": "Florida Vegetable Planting Calendar - Urban Farmer",
+      "url": "https://www.ufseeds.com/pages/florida-vegetable-planting-calendar",
+      "description": "Planting periods are adapted from the UF/IFAS Florida Vegetable Gardening Guide, which gives separate dates for North, Central and South Florida. In North ...",
+      "content": ""
+    },
+    {
+      "title": "Vegetable Gardens by Season",
+      "url": "https://gardeningsolutions.ifas.ufl.edu/care/planting/vegetable-gardens-by-season/",
+      "description": "For spring gardens in North and Central Florida, the planting time for most frost-tender plants is in March. If you plant earlier, be prepared to cover your ...",
+      "content": ""
+    }
+  ]
+}
