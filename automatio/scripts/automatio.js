@@ -237,12 +237,13 @@
 					return { name: font.GetName(), size: font.GetSize() };
 				}
 				var file = Api.GetDocument();
+				// Before 9.0 there is no range when nothing is selected: then the usual text style of the file counts
 				var range = file.GetRangeBySelect();
-				var here = range && range.GetTextPr();
+				var here = (range || file.GetDefaultStyle("paragraph")).GetTextPr();
 				var usual = file.GetDefaultTextPr();
 				return {
-					name: (here && here.GetFontFamily()) || usual.GetFontFamily(),
-					size: ((here && here.GetFontSize()) || usual.GetFontSize()) / 2
+					name: here.GetFontFamily() || usual.GetFontFamily(),
+					size: (here.GetFontSize() || usual.GetFontSize()) / 2
 				};
 			} catch (e) {
 				return {};
