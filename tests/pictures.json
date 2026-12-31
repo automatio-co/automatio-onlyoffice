@@ -4,22 +4,19 @@
   "query": "planting calendar for vegetables",
   "pages": [
     {
-      "title": "2026 Planting Calendar by ZIP Code | Almanac.com",
-      "url": "https://www.almanac.com/gardening/planting-calendar",
-      "description": "Find the best time to plant vegetables—right where you live. Enter your ZIP code to see your planting dates based on your local frost dates.",
-      "content": ""
+      "title": "Vegetable planting calendar, month by month",
+      "url": "https://garden.example/planting-calendar",
+      "description": "Which vegetables go into the ground in which month, with the first and the last safe date for each of them."
     },
     {
-      "title": "Florida Vegetable Planting Calendar - Urban Farmer",
-      "url": "https://www.ufseeds.com/pages/florida-vegetable-planting-calendar",
-      "description": "Planting periods are adapted from the UF/IFAS Florida Vegetable Gardening Guide, which gives separate dates for North, Central and South Florida. In North ...",
-      "content": ""
+      "title": "Sowing indoors: when to start",
+      "url": "https://seeds.example/sowing-indoors",
+      "description": "How many weeks before the last frost each kind of vegetable is sown on the window sill."
     },
     {
-      "title": "Vegetable Gardens by Season",
-      "url": "https://gardeningsolutions.ifas.ufl.edu/care/planting/vegetable-gardens-by-season/",
-      "description": "For spring gardens in North and Central Florida, the planting time for most frost-tender plants is in March. If you plant earlier, be prepared to cover your ...",
-      "content": ""
+      "title": "Planting in autumn",
+      "url": "https://garden.example/autumn",
+      "description": "Garlic, onions and other crops that need the winter to grow well."
     }
   ]
 }

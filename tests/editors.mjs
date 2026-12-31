@@ -11,7 +11,7 @@ const OUT = new URL("../out/", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
 const ANSWER = "## Two note apps\n\nBoth have a **free** plan, see [Example](https://example.com/apps).\n\n| App | Price |\n|---|---|\n| Alpha | 4 |\n| Beta | 6 |\n\n- One <script>alert(1)</script>";
-/** A real answer and real search results of the service, for the pictures in the store */
+/** A real answer of the service and made-up search results, for the pictures in the store */
 const REAL = JSON.parse(readFileSync(new URL("pictures.json", import.meta.url), "utf8"));
 const calls = [];
 let looks = 0;
