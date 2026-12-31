@@ -83,15 +83,15 @@ for (const ext of ["docx", "xlsx", "pptx"]) {
 	calls.length = 0;
 	const { page, panel } = await work(ext);
 	if (ext === "docx") {
-		await panel.locator("#key").fill("wrong-key");
-		await panel.locator("#key-page button[type=submit]").click();
+		await panel.locator("[data-part=key]").fill("wrong-key");
+		await panel.locator("[data-part=setup] [type=submit]").click();
 		await panel.getByText("This API key is not valid.").waitFor();
 		await page.screenshot({ path: `${OUT}${ext}-3-key.png` });
-		await panel.locator("#key").fill("test-key");
-		await panel.locator("#key-page button[type=submit]").click();
+		await panel.locator("[data-part=key]").fill("test-key");
+		await panel.locator("[data-part=setup] [type=submit]").click();
 	}
-	await panel.locator("#work-page").waitFor();
-	assert.equal(await panel.locator("#selection-row").isVisible(), false, "no selection yet");
+	await panel.locator("[data-part=desk]").waitFor();
+	assert.equal(await panel.locator("[data-part=marked]").isVisible(), false, "no selection yet");
 
 	// A document whose text style has another font than the default of the file
 	if (ext === "docx") await panel.evaluate(() => new Promise((resolve) => window.Asc.plugin.callCommand(function () {
@@ -99,53 +99,63 @@ for (const ext of ["docx", "xlsx", "pptx"]) {
 		style.SetFontFamily("Times New Roman");
 		style.SetFontSize(28);
 	}, false, true, resolve)));
-	await panel.locator("#text").fill("Compare two note apps");
-	await panel.locator("#text").press("Enter");
-	await panel.getByText("You can go on writing").waitFor();
-	await panel.locator("#result h2").waitFor({ timeout: 30_000 });
-	assert.equal(await panel.locator("#result script").count(), 0);
-	await panel.locator("#insert").click();
+	await panel.locator("[data-part=words]").fill("Compare two note apps");
+	await panel.locator("[data-part=words]").press("Enter");
+	await panel.getByText("Go on writing").waitFor();
+	await panel.locator("[data-part=answer] h2").waitFor({ timeout: 30_000 });
+	assert.equal(await panel.locator("[data-part=answer] script").count(), 0);
+	await panel.locator("[data-part=insert]").click();
 	await page.waitForTimeout(2000);
 	await page.screenshot({ path: `${OUT}${ext}-4-ask.png` });
 	const text = await readFile(panel, ext);
 	console.log(ext, "holds:", text);
 	for (const part of ["Two note apps", "One <script>", ...(ext === "pptx" ? [] : ["Alpha", "Beta"])]) assert.ok(text.replaceAll("\\", "").includes(part), `${part} is in the ${ext}`);
 
-	await panel.getByLabel("Search").check();
-	await panel.locator("#text").fill("desk lamps");
-	await panel.locator("#run").click();
+	await panel.locator("[data-part=order]").selectOption("search");
+	await panel.locator("[data-part=words]").fill("desk lamps");
+	await panel.locator("[data-part=go]").click();
 	await panel.getByRole("link", { name: "Desk lamps" }).waitFor();
-	assert.equal(await panel.locator(".found").count(), 1, "a javascript address is not shown");
+	assert.equal(await panel.locator("[data-part=answer] article").count(), 1, "a javascript address is not shown");
 	await panel.getByRole("button", { name: "Insert link" }).click();
 	await page.waitForTimeout(1500);
 	assert.ok((await readFile(panel, ext)).includes("Desk lamps"));
 	await page.screenshot({ path: `${OUT}${ext}-5-search.png` });
 
-	await panel.getByLabel("Read page").check();
-	await panel.locator("#text").fill("example.com");
-	await panel.locator("#run").click();
+	await panel.locator("[data-part=order]").selectOption("read");
+	await panel.locator("[data-part=words]").fill("example.com");
+	await panel.locator("[data-part=go]").click();
 	await panel.getByText("Text of the page.").waitFor();
 	assert.deepEqual(calls.at(-1).body, { url: "https://example.com" });
 
 	if (ext === "docx") {
 		await page.mouse.click(760, 400);
 		await page.keyboard.press("Control+a");
-		await panel.getByLabel("Ask", { exact: true }).check();
-		await panel.locator("#selection-row").waitFor();
-		await panel.locator("#text").fill("Shorten this");
-		await panel.locator("#with-selection").check();
-		await panel.locator("#run").click();
-		await panel.locator("#result h2").waitFor({ timeout: 30_000 });
+		await panel.locator("[data-part=order]").selectOption("agent");
+		await panel.locator("[data-part=marked]").waitFor();
+		await panel.locator("[data-part=words]").fill("Shorten this");
+		await panel.locator("[data-part=attach]").check();
+		await panel.locator("[data-part=go]").click();
+		await panel.locator("[data-part=answer] h2").waitFor({ timeout: 30_000 });
 		const goal = calls.filter((call) => call.path === "/agent").at(-1).body.goal;
-		assert.ok(goal.startsWith("Shorten this\n\nThe text selected in the document:") && goal.includes("Alpha"), goal);
+		assert.ok(goal.startsWith("Shorten this\n\nThis text is marked in my document:") && goal.includes("Alpha"), goal);
 
 		await page.mouse.click(760, 400);
 		await page.waitForTimeout(1000);
-		await panel.locator("#text").fill("Without it");
-		await panel.locator("#run").click();
+		await panel.locator("[data-part=words]").fill("Without it");
+		await panel.locator("[data-part=go]").click();
 		await until("the question", async () => calls.filter((call) => call.path === "/agent").at(-1).body.goal.startsWith("Without it"));
 		assert.equal(calls.filter((call) => call.path === "/agent").at(-1).body.goal, "Without it", "a cleared selection is not sent");
-		assert.equal(await panel.locator("#selection-row").isVisible(), false);
+		assert.equal(await panel.locator("[data-part=marked]").isVisible(), false);
+
+		await panel.locator("[data-part=answer] h2").waitFor({ timeout: 30_000 });
+		await panel.locator("[data-part=words]").fill("A long one");
+		await panel.locator("[data-part=go]").click();
+		await panel.getByText("Go on writing").waitFor();
+		await panel.locator("[data-part=stop]").click();
+		await panel.getByText("The agent finishes its task.").waitFor();
+		assert.equal(await panel.locator("[data-part=go]").isEnabled(), true);
+		await page.waitForTimeout(4000);
+		assert.equal(await panel.locator("[data-part=answer] h2").count(), 0, "a stopped order shows nothing later");
 	}
 	if (ext === "docx") {
 		const fonts = await panel.evaluate(() => new Promise((resolve) => window.Asc.plugin.callCommand(function () {
@@ -163,16 +173,16 @@ for (const ext of ["docx", "xlsx", "pptx"]) {
 real = true;
 for (const [name, ext, theme] of [["screen_1", "docx", ""], ["screen_2", "xlsx", ""], ["dark", "docx", "theme-dark"]]) {
 	const { page, panel } = await work(ext, theme);
-	await panel.locator("#text").fill(REAL.question);
-	await panel.locator("#run").click();
-	await panel.locator("#result table").waitFor({ timeout: 30_000 });
-	await panel.locator("#insert").click();
+	await panel.locator("[data-part=words]").fill(REAL.question);
+	await panel.locator("[data-part=go]").click();
+	await panel.locator("[data-part=answer] table").waitFor({ timeout: 30_000 });
+	await panel.locator("[data-part=insert]").click();
 	await page.waitForTimeout(2500);
 	if (name === "screen_2") {
-		await panel.getByLabel("Search").check();
-		await panel.locator("#text").fill(REAL.query);
-		await panel.locator("#run").click();
-		await panel.locator(".found").first().waitFor();
+		await panel.locator("[data-part=order]").selectOption("search");
+		await panel.locator("[data-part=words]").fill(REAL.query);
+		await panel.locator("[data-part=go]").click();
+		await panel.locator("[data-part=answer] article").first().waitFor();
 	}
 	await page.waitForTimeout(1000);
 	await page.screenshot({ path: `${OUT}${name}.png` });

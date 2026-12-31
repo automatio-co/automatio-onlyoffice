@@ -2,6 +2,6 @@
   "private": true,
   "description": "Tests of the Automatio plugin for ONLYOFFICE. The plugin itself is the folder automatio/ and needs none of this.",
   "license": "MIT",
-  "scripts": { "check": "tsc -p jsconfig.json", "test": "node --test tests/markdown.test.mjs", "test:editors": "node tests/editors.mjs" },
+  "scripts": { "check": "tsc -p jsconfig.json", "test": "node --test tests/answer.test.mjs", "test:editors": "node tests/editors.mjs" },
   "devDependencies": { "@onlyoffice/doceditor-plugin-types": "10.0.0", "jsdom": "^27.0.0", "playwright": "^1.57.0", "typescript": "^5.9.0" }
 }

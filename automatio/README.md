@@ -1,28 +1,30 @@
 # Automatio
 
-Work with the web without leaving your document. The panel has three modes:
+A panel for documents, spreadsheets and presentations that gets things from the web into your file. Choose the kind of order at the top:
 
-* **Ask**: an AI agent looks things up on the web and answers. It can use the text you selected. You go on writing while it works.
-* **Search**: the pages found for your words. Insert a link with one click.
-* **Read page**: the text of a web page, without menus and ads.
+| Order | What you get |
+|---|---|
+| Ask the agent | The answer of an AI agent that searches the web for you. Tick the box to send the marked text of the document along. |
+| Search the web | A list of pages, each with a button that inserts its link. |
+| Read a web page | The text of one page. |
 
-**Insert into document** puts the result at the cursor, with headings, lists, links and tables. In a spreadsheet a table fills the cells.
+**Insert into document** takes over headings, lists, links and tables, in the font of your text. In a spreadsheet each cell of a table gets a cell of the sheet.
 
-The plugin works in documents, spreadsheets and presentations.
+## First start
 
-## What you need
+The plugin needs a key of an [automatio.ai](https://automatio.ai) account:
 
-An account at [automatio.ai](https://automatio.ai). It is a paid service. A new account has free credits and needs no card. A search or a page costs 1 credit, the price of a question depends on the work.
+1. Create the key at [automatio.ai/integrations](https://automatio.ai/integrations?tab=api-keys). For questions to the agent, switch on agent runs for the key.
+2. Open **Plugins > Automatio**, paste the key and press **Use this key**.
 
-1. Open the **Plugins** tab and choose **Automatio**.
-2. Make an API key at [automatio.ai/integrations](https://automatio.ai/integrations?tab=api-keys) and paste it in the panel.
+Automatio costs money: a search or a page is 1 credit, an answer of the agent as much as its work takes. A new account starts with free credits, without a card.
 
-## Your data
+## What leaves your computer
 
-What you type goes to automatio.ai with your key. The selected text goes with it only when you tick the box for it. Nothing else of the document is sent. The key is saved in the storage of your browser or of the desktop app, on your computer. Terms of the service: [automatio.ai/terms](https://automatio.ai/terms), [automatio.ai/privacy](https://automatio.ai/privacy).
+Your order and your key, both to automatio.ai. The marked text only when you tick the box. The rest of the file is not sent. The key is stored in the browser, or in the desktop app. See the [terms](https://automatio.ai/terms-of-service) and the [privacy page](https://automatio.ai/privacy).
 
-An AI agent can be wrong. Check an answer before you use it.
+Answers of an AI agent can contain mistakes, so read them before you use them.
 
-## Help
+## Questions
 
-[Source code and issues](https://github.com/automatio-co/automatio-onlyoffice), support@automatio.ai
+[Issues](https://github.com/automatio-co/automatio-onlyoffice/issues) or support@automatio.ai

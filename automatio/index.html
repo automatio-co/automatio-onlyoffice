@@ -7,44 +7,41 @@
 	<script type="text/javascript" src="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins-ui.js"></script>
 	<link rel="stylesheet" href="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.css">
 	<link rel="stylesheet" href="styles.css">
-	<script type="text/javascript" src="scripts/markdown.js"></script>
-	<script type="text/javascript" src="scripts/automatio.js"></script>
+	<script type="text/javascript" src="scripts/answer.js"></script>
+	<script type="text/javascript" src="scripts/panel.js"></script>
 </head>
 <body>
-	<form id="key-page" hidden>
-		<label for="key" class="header">Your Automatio API key</label>
-		<input id="key" class="form-control" type="text" autocomplete="off" spellcheck="false">
-		<p>Make one at <a href="https://automatio.ai/integrations?tab=api-keys" target="_blank" rel="noopener">automatio.ai/integrations</a>. Automatio is a paid service. A new account has free credits and needs no card.</p>
-		<p>The key is saved in this browser. What you type here goes to automatio.ai, and nothing else does.</p>
-		<div class="row">
-			<button type="submit" class="btn-text-default submit primary">Save key</button>
-			<button type="button" id="key-back" class="btn-text-default">Back</button>
+	<form data-part="setup" hidden>
+		<label class="title" for="api-key">API key</label>
+		<input data-part="key" id="api-key" class="form-control" type="text" autocomplete="off" spellcheck="false">
+		<p class="alarm" data-part="refused" role="alert"></p>
+		<div class="buttons">
+			<button type="submit" class="btn-text-default submit primary">Use this key</button>
+			<button type="button" class="btn-text-default" data-part="cancel">Cancel</button>
 		</div>
-		<p id="key-problem" class="problem" role="alert"></p>
+		<p>The plugin works with your account at automatio.ai. <a href="https://automatio.ai/integrations?tab=api-keys" target="_blank" rel="noopener noreferrer">Create a key there</a> and paste it here.</p>
+		<p>Each order costs credits. You can start with the free ones of a new account.</p>
+		<p>The key stays on this computer. Your orders are sent to automatio.ai, and the marked text of the document only when you add it.</p>
 	</form>
 
-	<main id="work-page" hidden>
-		<div id="kinds" class="row" role="radiogroup" aria-label="What to do">
-			<label><input type="radio" name="kind" value="ask" checked> Ask</label>
-			<label><input type="radio" name="kind" value="search"> Search</label>
-			<label><input type="radio" name="kind" value="read"> Read page</label>
+	<form data-part="desk" hidden>
+		<select data-part="order" class="form-control" aria-label="Kind of order">
+			<option value="agent" selected>Ask the agent</option>
+			<option value="search">Search the web</option>
+			<option value="read">Read a web page</option>
+		</select>
+		<label class="title" data-part="title" for="words"></label>
+		<textarea data-part="words" id="words" class="form-control" rows="4"></textarea>
+		<label class="marked" data-part="marked" hidden><input type="checkbox" data-part="attach" class="form-control"><span data-part="excerpt"></span></label>
+		<div class="buttons">
+			<button type="submit" class="btn-text-default submit primary" data-part="go"></button>
+			<button type="button" class="btn-text-default" data-part="stop" hidden>Stop waiting</button>
+			<button type="button" class="btn-text-default" data-part="settings">Key</button>
 		</div>
-		<label for="text" id="text-label" class="header"></label>
-		<textarea id="text" class="form-control" rows="4"></textarea>
-		<label id="selection-row" class="check"><input type="checkbox" id="with-selection" class="form-control"> <span id="selection"></span></label>
-		<div class="row">
-			<button type="button" id="run" class="btn-text-default submit primary"></button>
-			<button type="button" id="stop" class="btn-text-default" hidden>Stop waiting</button>
-			<button type="button" id="change-key" class="link">API key</button>
-		</div>
-		<p id="state" role="status"></p>
-		<p id="problem" class="problem" role="alert"></p>
-		<section id="result-page" hidden>
-			<div class="row">
-				<button type="button" id="insert" class="btn-text-default">Insert into document</button>
-			</div>
-			<div id="result"></div>
-		</section>
-	</main>
+		<p class="alarm" data-part="problem" role="alert"></p>
+		<p data-part="status" role="status"></p>
+		<button type="button" class="btn-text-default wide" data-part="insert" hidden>Insert into document</button>
+		<div class="answer" data-part="answer"></div>
+	</form>
 </body>
 </html>
