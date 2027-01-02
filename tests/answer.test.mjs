@@ -6,7 +6,7 @@ import { JSDOM } from "jsdom";
 const { window } = new JSDOM("<body></body>", { runScripts: "outside-only" });
 window.URL = URL; // the native one, as in a browser. The one of jsdom is about 100 times slower
 window.eval(readFileSync(new URL("../automatio/scripts/answer.js", import.meta.url), "utf8"));
-const { parse, draw, plain } = window.AnswerText;
+const { parse, draw, plain, textOnly } = window.AnswerText;
 
 function page(source) {
 	const box = window.document.createElement("div");
@@ -17,6 +17,12 @@ const html = (source) => page(source).innerHTML;
 const text = (source) => plain(parse(source));
 const link = (address, words) => `<a href="${address}" target="_blank" rel="noopener noreferrer">${words}</a>`;
 
+test("a remark before the text stays outside", () => {
+	assert.equal(textOnly("I have the facts. Here is the draft:\n\n=== TEXT ===\n# One\n\nTwo"), "# One\n\nTwo");
+	assert.equal(textOnly("**=== text ===**\r\nOne"), "One");
+	assert.equal(textOnly("One\n=== TEXT ==="), "One");
+	assert.equal(textOnly("Title\n===\nOne"), "Title\n===\nOne");
+});
 test("headings", () => {
 	assert.equal(html("# One\n## Two *2* ##\n###### Six\n#no\n####### seven"), "<h1>One</h1><h2>Two <em>2</em></h2><h4>Six</h4><p>#no ####### seven</p>");
 	assert.equal(html("Text\n# C#"), "<p>Text</p><h1>C#</h1>");

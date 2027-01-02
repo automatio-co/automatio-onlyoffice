@@ -22,6 +22,16 @@ window.AnswerText = (() => {
 		}
 	}
 
+	/** The line an agent is asked to write directly before the text. What stands above it is a remark to the reader. */
+	const START = /^[ \t*`]*={3,}[ \t]*TEXT[ \t]*={3,}[ \t*`]*\r?$/im;
+
+	/** The text without the remark before it. Without the line, the whole answer. @param {string} answer */
+	function textOnly(answer) {
+		const line = START.exec(answer);
+		if (!line) return answer;
+		return answer.slice(line.index + line[0].length).trim() || answer.slice(0, line.index).trim();
+	}
+
 	// ---- Inside a line -------------------------------------------------------------------------------------------
 
 	class LineReader {
@@ -407,6 +417,7 @@ window.AnswerText = (() => {
 
 	return {
 		webAddress,
+		textOnly,
 		/** @param {string} source @returns {any[]} */
 		parse: (source) => blocksOf(String(source).replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n"), 0),
 		/** @param {any[]} blocks */

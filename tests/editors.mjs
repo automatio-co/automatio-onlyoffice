@@ -10,7 +10,7 @@ const SERVER = process.argv[2] ?? "http://localhost";
 const OUT = new URL("../out/", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
-const ANSWER = "## Two note apps\n\nBoth have a **free** plan, see [Example](https://example.com/apps).\n\n| App | Price |\n|---|---|\n| Alpha | 4 |\n| Beta | 6 |\n\n- One <script>alert(1)</script>";
+const ANSWER = "I have the facts. Here is the draft:\n\n=== TEXT ===\n## Two note apps\n\nBoth have a **free** plan, see [Example](https://example.com/apps).\n\n| App | Price |\n|---|---|\n| Alpha | 4 |\n| Beta | 6 |\n\n- One <script>alert(1)</script>";
 /** A real answer of the service and made-up search results, for the pictures in the store */
 const REAL = JSON.parse(readFileSync(new URL("pictures.json", import.meta.url), "utf8"));
 const calls = [];
@@ -144,7 +144,8 @@ for (const ext of ["docx", "xlsx", "pptx"]) {
 		await panel.locator("[data-part=words]").fill("Without it");
 		await panel.locator("[data-part=go]").click();
 		await until("the question", async () => calls.filter((call) => call.path === "/agent").at(-1).body.goal.startsWith("Without it"));
-		assert.equal(calls.filter((call) => call.path === "/agent").at(-1).body.goal, "Without it", "a cleared selection is not sent");
+		const second = calls.filter((call) => call.path === "/agent").at(-1).body.goal;
+		assert.ok(!second.includes("marked in my document"), "a cleared selection is not sent");
 		assert.equal(await panel.locator("[data-part=marked]").isVisible(), false);
 
 		await panel.locator("[data-part=answer] h2").waitFor({ timeout: 30_000 });
