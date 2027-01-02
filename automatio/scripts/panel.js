@@ -2,7 +2,7 @@
 (() => {
 	"use strict";
 
-	const { parse, draw, plain, webAddress } = window.AnswerText;
+	const { parse, draw, plain, textOnly, webAddress } = window.AnswerText;
 	const PAUSE = 3000;
 
 	/** What the plugin keeps between two openings. Without storage it works until the panel closes. */
@@ -78,10 +78,13 @@
 		if (task.status !== "completed") throw new Error(task.error || "The task ended without an answer (" + task.status + ").");
 		if (task.resultWithheld) throw new Error("This answer contains private data, so it is only shown in your chats at automatio.ai.");
 		return {
-			blocks: parse(task.result || ""),
+			blocks: parse(textOnly(task.result || "")),
 			remark: task.stoppedEarly ? "The agent had to stop early, so this may be incomplete." : "Written by an AI agent. Check it before you rely on it."
 		};
 	}
+
+	/** The answer goes into the document, so a remark such as "Here is the draft:" has to stay outside of it */
+	const TEXT_RULE = "\n\nWrite a line that holds only === TEXT === directly before the answer. What stands above that line is not used.";
 
 	// ---- The three orders ----------------------------------------------------------------------------------------
 
@@ -98,7 +101,7 @@
 				say("Handing it to the agent");
 				const marked = await markedText();
 				signal.throwIfAborted();
-				const goal = marked && page.attach.checked ? words + "\n\nThis text is marked in my document:\n\n" + marked : words;
+				const goal = (marked && page.attach.checked ? words + "\n\nThis text is marked in my document:\n\n" + marked : words) + TEXT_RULE;
 				// Not cut off by the stop button: a task that was accepted runs on, and its number must not get lost
 				const { jobId } = await fetchJson("agent", { order: { goal, idempotencyKey: "onlyoffice-" + newId() } });
 				memory.set("task", jobId);
